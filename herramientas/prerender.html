@@ -1,0 +1,20 @@
+<!doctype html><script type="importmap">{"imports":{"three":"../node_modules/three/build/three.module.js","three/examples/":"../node_modules/three/examples/"}}</script><style>body{margin:0;background:transparent}canvas{display:block}</style><canvas id=c></canvas><script type=module>
+import {Escena} from '../src/escena.js';
+import {OBJ} from '../src/objetos.js';import * as THREE from 'three';
+const objetos=(s,c,q,w,h)=>{const G=new THREE.Group(),m=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.8});
+const D={maleta:[['cajaabierta',0,0,-10,0],['maleta',-.62,-.1,35,0,['#1f5cff']],['cuadro',.6,-.1,-25,0,[.5,.62,'#d49a90']]],sillon:[['sillon',0,.1,-8,0],['lampara',-.75,-.2,0,0],['comoda',1.05,-.3,-12,0],['reloj',-1.2,.1,20,0]],bidon:[['bidon',0,0,0,0],['bidon',-.6,.1,0,0,['#b9553a']],['ruedas',.65,.1,0,0,[3]],['nevera',-.1,-.75,0,0]],zz:[]}[q];
+for(const [t,x,z,g,y,a=[]] of D){const o=new THREE.Mesh(OBJ[t](...a),m);o.position.set(x,y,z);o.rotation.y=(g+25)*Math.PI/180;o.castShadow=o.receiveShadow=true;G.add(o)}
+s.S.remove(s.sala.G);s.luz.intensity=2.4;s.hemi.intensity=2.2;s.S.traverse(o=>{if(o.material?.type==='ShadowMaterial'){o.position.y=0;o.material.opacity=.16}});
+if(s.camion){const k=s.camion;s.items.forEach(i=>i.quitado=true);for(let i=0;i<14;i++)s.paso(.09);k.visible=true;k.position.set(0,0,0);k.userData.carga.visible=true;k.userData.carga.position.y=1.3;G.add(k)}
+s.S.add(G);G.updateMatrixWorld(true);const B=new THREE.Box3().setFromObject(G),pts=[];for(const x of[B.min.x,B.max.x])for(const y of[B.min.y,B.max.y])for(const z of[B.min.z,B.max.z])pts.push(new THREE.Vector3(x,y,z));
+const cam=new THREE.PerspectiveCamera(20,w/h,.1,99),o=B.getCenter(new THREE.Vector3()),az=(s.camion?58:38)*Math.PI/180,el=.36,d=new THREE.Vector3(Math.sin(az)*Math.cos(el),Math.sin(el),Math.cos(az)*Math.cos(el));let L=10;for(let i=0;i<8;i++){cam.position.copy(o).addScaledVector(d,L);cam.lookAt(o);cam.updateMatrixWorld();let M=0;for(const p of pts){const q=p.clone().project(cam);M=Math.max(M,Math.abs(q.x),Math.abs(q.y))}L*=M/.96}
+s.R.render(s.S,cam);const u=c.toDataURL();s.R.dispose();s.R.forceContextLoss();return u};
+window.hacer=async(e,p,w,h,camion,obj,bg)=>{document.body.innerHTML='<canvas id=c style="width:'+w+'px;height:'+h+'px"></canvas>';const c=document.getElementById('c');
+await document.fonts.load('800 100px Archivo');
+const s=new Escena(c,{camion});s.manual=true;s.cargar(e);s.R.setPixelRatio(1);
+if(obj){return objetos(s,c,obj[0],w,h)}
+else s.setProgreso(p);
+for(let i=0;i<500;i++)s.paso(p>0&&p<1?.004:.03);
+if(p>0&&p<1&&!obj){s.setProgreso(p+.16);for(let i=0;i<110;i++)s.paso(.004)}
+s.R.render(s.S,s.cam);const u=c.toDataURL('image/png');s.R.dispose();s.R.forceContextLoss();return u};window.ok=1</script>
+<style>@font-face{font-family:Archivo;src:url(../assets/fonts/archivo.woff2);font-weight:100 900;font-stretch:62% 125%}</style>

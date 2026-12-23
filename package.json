@@ -1,0 +1,14 @@
+{
+  "name": "vaciados-turia",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Web de Vaciados Turia",
+  "scripts": {
+    "build": "esbuild src/main.js src/escena.js --bundle --splitting --format=esm --minify --target=es2020 --outdir=assets/js",
+    "dev": "esbuild src/main.js src/escena.js --bundle --splitting --format=esm --outdir=assets/js --watch --servedir=."
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "three": "^0.180.0"
+  }
+}
