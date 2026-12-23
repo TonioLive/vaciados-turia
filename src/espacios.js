@@ -35,6 +35,13 @@ export const ESPACIOS = {
       ['bolsa', 2.25, 2.3, 0], ['cajaabierta', .95, 2.4, 10, { s: .9 }], ['caja', -1.45, -.15, 10, { args: [.5, .4, .42] }],
     ],
   },
+  obra: {
+    lado: 5.2, alto: 3.1, suelo: 'hormigon', chapa: true, persiana: true, claraboya: true,
+    cosas: [
+      ['andamio', -.9, -1.85, 0], ['escalera', -2.35, -.4, 90, { rx: -7 }], ['hormigonera', -1.3, .55, 35], ['sacos', .35, .1, 12], ['palet', 1.5, -1.0, -6, { args: [1] }],
+      ['valla', -.3, 1.95, 8], ['valla', 1.35, 1.75, -14], ['cono', -1.45, 2.05, 0], ['cono', 2.2, .7, 0], ['chapas', -2.35, 1.35, 90, { rx: -8 }], ['tubos', .85, 1.0, 75, { s: .75 }], ['carro', 1.75, .15, 50],
+    ],
+  },
   herencia: {
     lado: 4.2, alto: 2.6, suelo: 'madera', ventana: true,
     cosas: [

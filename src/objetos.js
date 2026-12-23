@@ -22,17 +22,18 @@ export class Pieza {
   }
   caja(w, h, d, x, y, z, color, o = {}) {
     const r = Math.min(o.r ?? 0.02, w / 2.1, h / 2.1, d / 2.1);
-    return this._add(new RoundedBoxGeometry(w, h, d, 2, r), x, y + h / 2, z, color, o);
+    // el redondeo solo se nota en piezas blandas: el resto son cajas simples, mucho más ligeras
+    return this._add(r > .025 ? new RoundedBoxGeometry(w, h, d, 2, r) : new THREE.BoxGeometry(w, h, d), x, y + h / 2, z, color, o);
   }
   cil(r1, r2, h, x, y, z, color, o = {}) {
-    return this._add(new THREE.CylinderGeometry(r1, r2, h, o.seg || 22), x, y + h / 2, z, color, o);
+    return this._add(new THREE.CylinderGeometry(r1, r2, h, o.seg || (Math.max(r1, r2) < .06 ? 8 : 20)), x, y + h / 2, z, color, o);
   }
-  bola(r, x, y, z, color, o = {}) { return this._add(new THREE.SphereGeometry(r, 18, 12), x, y, z, color, o); }
-  aro(R, r, x, y, z, color, o = {}) { return this._add(new THREE.TorusGeometry(R, r, 10, 28), x, y, z, color, o); }
+  bola(r, x, y, z, color, o = {}) { return this._add(new THREE.SphereGeometry(r, r < .06 ? 8 : 16, r < .06 ? 6 : 10), x, y, z, color, o); }
+  aro(R, r, x, y, z, color, o = {}) { return this._add(new THREE.TorusGeometry(R, r, r < .03 ? 5 : 9, 24), x, y, z, color, o); }
   // barra entre dos puntos
   barra(a, b, r, color) {
     const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), d = B.clone().sub(A);
-    const g = new THREE.CylinderGeometry(r, r, d.length(), 10);
+    const g = new THREE.CylinderGeometry(r, r, d.length(), r < .01 ? 4 : 7);
     g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()));
     const c = A.add(B).multiplyScalar(0.5);
     return this._add(g, c.x, c.y, c.z, color);
@@ -185,6 +186,10 @@ export const OBJ = {
   cono: p(b => { b.caja(.32, .03, .32, 0, 0, 0, '#e2602a').cil(.03, .12, .48, 0, .03, 0, '#e2602a').cil(.062, .088, .13, 0, .2, 0, BLANCO); }),
   chapas: p(b => { for (let i = 0; i < 4; i++) b.caja(1.1 - i * .08, 1.45 - i * .1, .025, i * .03, 0, i * .04, i % 2 ? '#a9b2bb' : '#8a6a55', { r: .004 }); }),
   carro: p(b => { b.caja(.62, .3, .8, 0, .32, 0, '#3b7d4f', { r: .1 }).caja(.52, .02, .68, 0, .615, 0, '#8f7a62').aro(.15, .055, 0, .2, .5, NEGRO, { ry: 1.57 }); for (const x of [-.25, .25]) b.barra([x, .32, .4], [x, .5, -.95], .02, METO).barra([x, .3, -.3], [x, 0, -.4], .018, METO); b.bola(.25, 0, .58, 0, '#8f7a62', { sy: .5 }); }),
+
+  andamio: p(b => { for (const x of [-.8, .8]) { for (const z of [-.35, .35]) b.barra([x, 0, z], [x, 2.35, z], .028, '#e07b2c'); for (const y of [.5, 1.2, 1.9]) b.barra([x, y, -.35], [x, y, .35], .02, MET); } for (const z of [-.35, .35]) b.barra([-.8, .25, z], [.8, 1.2, z], .018, MET).barra([-.8, 2.3, z], [.8, 2.3, z], .02, MET); for (const y of [1.2]) for (const z of [-.22, 0, .22]) b.caja(1.7, .045, .2, 0, y, z, MADC); b.cil(.13, .11, .24, -.4, 1.25, 0, '#1557d0').cil(.115, .115, .01, -.4, 1.485, 0, BLANCO); }),
+  valla: p(b => { for (const x of [-.6, .6]) b.caja(.06, .95, .06, x, 0, 0, METO).caja(.08, .05, .5, x, 0, 0, METO); for (const y of [.45, .75]) for (let i = 0; i < 8; i++) b.caja(.18, .18, .035, -.63 + i * .18, y, .04, i % 2 ? BLANCO : '#ffc93c'); }),
+  hormigonera: p(b => { b.cil(.3, .42, .3, 0, .75, 0, '#e07b2c', { rx: .5 }).cil(.42, .3, .35, 0, .47, -.15, '#e07b2c', { rx: .5 }).cil(.22, .22, .02, 0, 1.03, .09, NEGRO, { rx: .5 }); for (const x of [-.42, .42]) b.barra([x, 0, .35], [x, .75, 0], .03, METO).barra([x, 0, -.4], [x, .75, 0], .03, METO); b.barra([-.42, .7, 0], [.42, .7, 0], .03, METO).caja(.22, .35, .3, .56, .45, 0, '#1557d0', { r: .04 }); for (const x of [-.45, .45]) b.cil(.16, .16, .07, x, .12, -.4, NEGRO, { rz: 1.57 }); }),
 
   // Local y oficina
   escritorio: p((b, c = '#e4e0d8') => { b.caja(1.3, .04, .65, 0, .71, 0, c); for (const x of [-.6, .6]) b.caja(.05, .71, .6, x, 0, 0, METO); b.caja(.36, .55, .5, .38, .14, 0, MET).caja(.32, .15, .01, .38, .5, .255, '#b9c1c9').caja(.32, .15, .01, .38, .33, .255, '#b9c1c9').caja(1.1, .3, .02, 0, .38, -.28, METO); }),

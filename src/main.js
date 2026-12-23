@@ -25,20 +25,18 @@ async function arranca() {
       $('#golpe').textContent = hecho ? 'Volver a llenar' : 'Vaciar de golpe';
     },
   });
-  e.alLimpiar = k => portada.style.setProperty('--k', k.toFixed(3));
-
   const recorrido = () => portada.offsetHeight - fija.offsetHeight;
   const avance = () => limita(-portada.getBoundingClientRect().top / Math.max(1, recorrido()) / .82);
-  const alBajar = () => { if (!recogida) e.setProgreso(avance()); };
+  const alBajar = () => { if (!recogida && e.visible) e.setProgreso(avance()); };
   // Si lo vacía a mano, no le hacemos bajar por una pantalla que ya está terminada
   const recoge = () => { if (recogida || !hecho || avance() > .95) return; recogida = true; portada.style.height = `${Math.max(fija.offsetHeight, fija.offsetHeight - portada.getBoundingClientRect().top + 60)}px`; };
   const suelta = () => { recogida = false; portada.style.height = ''; if (portada.getBoundingClientRect().top < -10) scrollTo({ top: 0, behavior: 'instant' }); e.setProgreso(avance()); e.llenar(); };
-  addEventListener('scroll', alBajar, { passive: true });
+  let pend = 0; addEventListener('scroll', () => { pend ||= requestAnimationFrame(() => { pend = 0; alBajar(); }); }, { passive: true });
 
   e.cargar('piso'); alBajar(); portada.classList.add('lista');
   document.fonts?.load('800 100px Archivo').then(() => { e.camion.userData.pinta(); e.despierta(); });
   new ResizeObserver(() => e.encuadra()).observe(fija);
-  new IntersectionObserver(([x]) => e.ver(x.isIntersecting)).observe(fija);
+  new IntersectionObserver(([x]) => { e.ver(x.isIntersecting); alBajar(); }).observe(fija);
 
   $$('[name=espacio]').forEach(r => r.addEventListener('change', () => { if (recogida || hecho) suelta(); e.cargar(r.value); }));
   $('#golpe').addEventListener('click', () => {
@@ -60,6 +58,7 @@ async function arranca() {
   });
   const fin = ev => { if (punto && !punto.movido && ev.type === 'pointerup') quita(ev.clientX, ev.clientY, 0, .08); punto = null; };
   lienzo.addEventListener('pointerup', fin); lienzo.addEventListener('pointercancel', fin); lienzo.addEventListener('pointerleave', () => e.resalta(null));
+  (window.requestIdleCallback || (f => setTimeout(f, 1500)))(() => { if (!punto) e.prepara('nave'); }, { timeout: 4000 });
   window.__escena = e;
 }
 arranca().catch(() => portada.classList.add('sin3d'));
@@ -70,7 +69,8 @@ $$('.espacio button').forEach(b => b.addEventListener('click', () => { const v =
 /* Presupuesto: prepara el mensaje y abre WhatsApp. No se guarda ni se envía nada desde la web */
 $('#formulario').addEventListener('submit', ev => {
   ev.preventDefault(); const d = new FormData(ev.target), v = k => (d.get(k) || '').toString().trim();
-  const t = [`Hola, quiero presupuesto para vaciar: ${v('tipo').toLowerCase()}.`, v('municipio') && `Está en ${v('municipio')}.`, `Para cuándo: ${v('cuando').toLowerCase()}.`, v('detalle'), v('nombre') && `Soy ${v('nombre')}.`, 'Ahora os paso las fotos.'].filter(Boolean).join('\n');
+  const venta = d.get('venta') ? 'Tengo cosas que quizá os interese comprar.' : '';
+  const t = [`Hola, quiero presupuesto para vaciar: ${v('tipo').toLowerCase()}.`, v('municipio') && `Está en ${v('municipio')}.`, `Para cuándo: ${v('cuando').toLowerCase()}.`, venta, v('detalle'), v('nombre') && `Soy ${v('nombre')}.`, 'Ahora os paso las fotos.'].filter(Boolean).join('\n');
   const u = `https://wa.me/${TELEFONO}?text=${encodeURIComponent(t)}`; window.open(u, '_blank', 'noopener');
 });
-$$('[data-tipo]').forEach(a => a.addEventListener('click', () => { const r = $(`[name=tipo][value="${a.dataset.tipo}"]`); if (r) r.checked = true; }));
+$$('[data-tipo]').forEach(a => a.addEventListener('click', () => { const r = $(`[name=tipo][value="${a.dataset.tipo}"]`); if (r) r.checked = true; if ('venta' in a.dataset) $('[name=venta]').checked = true; }));
